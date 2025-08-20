@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <title>身份证前6位查询</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 20px;
+      background-color: #f9f9f9;
+    }
+    h2 {
+      text-align: center;
+    }
+    input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      margin-bottom: 15px;
+      box-sizing: border-box;
+    }
+    ul {
+      list-style-type: none;
+      padding: 0;
+    }
+    li {
+      background: #fff;
+      margin: 5px 0;
+      padding: 8px 12px;
+      border-left: 4px solid #007BFF;
+    }
+    li strong {
+      color: #007BFF;
+    }
+  </style>
+</head>
+<body>
+
+  <h2>设备区域地址查询</h2>
+  <input type="text" id="searchInput" placeholder="例如：朝阳区">
+
+  <h3 id="resultsTitle" style="display: none;">匹配结果：</h3>
+  <ul id="resultsList"></ul>
+
+  <!-- 引入地区数据 -->
+  <script src="areadata.js"></script>
+  <script>
+    const searchInput = document.getElementById("searchInput");
+    const resultsList = document.getElementById("resultsList");
+    const resultsTitle = document.getElementById("resultsTitle");
+
+    // 模糊搜索函数
+    function searchAddress(keyword) {
+      keyword = keyword.trim().toLowerCase();
+      if (!keyword) {
+        resultsList.innerHTML = "";
+        resultsTitle.style.display = "none";
+        return;
+      }
+      
+      // 确保数据已加载
+      if (data.length === 0) {
+        // 如果数据尚未加载，等待一段时间后重新搜索
+        setTimeout(() => searchAddress(keyword), 100);
+        return;
+      }
+      
+      const matches = data.filter(item => item.name.toLowerCase().includes(keyword));
+      matches.sort((a, b) => b.code.length - a.code.length); // 更具体编码优先
+
+      resultsList.innerHTML = "";
+      resultsTitle.style.display = matches.length > 0 ? "block" : "none";
+
+      if (matches.length === 0) {
+        resultsList.innerHTML = "<li>未找到匹配结果。</li>";
+        return;
+      }
+
+      matches.forEach(item => {
+        const li = document.createElement("li");
+        li.innerHTML = `<strong>${item.code}</strong> - ${item.name}`;
+        resultsList.appendChild(li);
+      });
+    }
+
+    // 监听输入事件
+    searchInput.addEventListener("input", () => {
+      searchAddress(searchInput.value);
+    });
+  </script>
+
+</body>
+</html>
